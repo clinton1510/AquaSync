@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS customer_water_levels (
+ customer_id INT PRIMARY KEY,
+ water_level TINYINT UNSIGNED NOT NULL,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ CONSTRAINT chk_water_level CHECK (water_level <= 100),
+ FOREIGN KEY(customer_id) REFERENCES users(id)
+);
