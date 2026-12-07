@@ -13,6 +13,7 @@ function handle_action(array $u): void {
   $level=filter_var($_POST['water_level']??null,FILTER_VALIDATE_INT);
   if($level===false || $level<0 || $level>100) throw new RuntimeException('Choose a water level between 0 and 100 percent.');
   q('INSERT INTO customer_water_levels(customer_id,water_level) VALUES(?,?) ON DUPLICATE KEY UPDATE water_level=VALUES(water_level),updated_at=CURRENT_TIMESTAMP',[$u['id'],$level]);
+  if($level<=25) notify((int)$u['id'],'Your reported water level is low. Consider ordering a refill.','low-water-'.(int)$u['id'].'-'.date('Y-m-d'));
   break;
  case 'profile': $name=trim($_POST['name']??''); if(!$name || strlen($name)>100) throw new RuntimeException('Enter a valid name.'); q('UPDATE users SET name=?,phone=? WHERE id=?',[$name,substr(trim($_POST['phone']??''),0,30),$u['id']]); if(!empty($_POST['password'])) { if(!password_verify($_POST['current_password']??'',$u['password']) || strlen($_POST['password'])<10) throw new RuntimeException('Verify your current password and use at least 10 characters.'); q('UPDATE users SET password=? WHERE id=?',[password_hash($_POST['password'],PASSWORD_DEFAULT),$u['id']]); } break;
  case 'read': q('UPDATE notifications SET read_at=NOW() WHERE user_id=?',[$u['id']]); break;
