@@ -2,12 +2,12 @@
 // Included only from the authenticated rider portal.
 if(!isset($u) || $u['role']!=='rider'){http_response_code(403);exit;}
 require_once __DIR__.'/map-data.php';
-$residents=resident_map_locations();
+$residents=resident_map_locations((int)$u['id']);
 $deliveries=rows("SELECT o.id,o.order_number,o.address,o.barangay,o.latitude,o.longitude,o.status,u.name customer_name,w.water_level,w.updated_at water_updated_at FROM orders o JOIN users u ON u.id=o.customer_id LEFT JOIN customer_water_levels w ON w.customer_id=o.customer_id WHERE o.rider_id=? AND o.status IN ('Assigned','Out for Delivery') ORDER BY o.scheduled_at",[$u['id']]);
 ?>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <h1 class="h3 fw-bold mb-3">Maps</h1>
-<p class="muted">Blue pins show assigned deliveries. Green pins show residents' saved locations. Tap a pin for water level and directions. Directions draws a road route here from your current location.</p>
+<p class="muted">Blue pins show assigned deliveries. Green pins show saved locations matching your active assigned deliveries. Tap a pin for water level and directions. Directions draws a road route here from your current location.</p>
 <p class="muted">Explore the streets and your assigned deliveries. Start live location to see yourself move and share your position during active deliveries while this page is open.</p>
 <div class="d-flex flex-wrap gap-2 mb-3">
  <button type="button" class="btn btn-primary" id="map-start">Start live location</button>
@@ -45,8 +45,8 @@ $deliveries=rows("SELECT o.id,o.order_number,o.address,o.barangay,o.latitude,o.l
 </div></div>
 <?php endforeach; ?>
 <h2 class="h5">Resident locations</h2>
-<p class="small muted">Saved locations are not delivery assignments. Residents may have more than one address. Refresh locations after a resident saves or changes a pin.</p>
-<?php if(!$residents): ?><p class="muted">No residents have saved a map pin yet. In the resident portal, choose Addresses, tap a location, select a barangay and press Save address.</p><?php endif; ?>
+<p class="small muted">Only saved locations matching your active assigned deliveries are shown.</p>
+<?php if(!$residents): ?><p class="muted">No matching saved locations for your active deliveries.</p><?php endif; ?>
 <?php foreach($residents as $resident): ?>
 <div class="card"><div class="card-body">
  <h3 class="h6"><?=e($resident['customer_name'])?></h3>
