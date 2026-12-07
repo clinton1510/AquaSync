@@ -4,10 +4,11 @@ $water=one('SELECT water_level,updated_at FROM customer_water_levels WHERE custo
 ?>
 <div class="card"><div class="card-body">
  <h2 class="h5">My container water level</h2>
- <p>How much water is left in your container? Riders can see your latest update with your saved location on Maps.</p>
+ <p>How much water is left in your container? Your assigned rider can see your latest update during an active delivery.</p>
  <?php if($water): ?>
  <p><strong><?=e($water['water_level'])?>% remaining</strong> <span class="small muted">Updated <?=e($water['updated_at'])?></span></p>
  <progress value="<?=(int)$water['water_level']?>" max="100" aria-label="Water remaining" style="width:100%;height:24px"></progress>
+ <?php if((int)$water['water_level']<=25): ?><div class="alert alert-warning mt-3">Low water supply. <a href="?page=order">Order a refill</a> before you run out.</div><?php endif; ?>
  <?php else: ?><p class="muted">No water level shared yet.</p><?php endif; ?>
  <?php form_start('water_level'); ?>
  <label class="form-label" for="water-level">Choose the closest level</label>
